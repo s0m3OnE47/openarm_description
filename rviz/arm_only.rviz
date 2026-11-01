@@ -50,7 +50,7 @@ Visualization Manager:
         Expand Joint Details: false
         Expand Link Details: false
         Expand Tree: false
-        Link Tree Style: Links in Alphabetic Order
+        Link Tree Style: None
         openarm_hand:
           Alpha: 1
           Show Axes: false
