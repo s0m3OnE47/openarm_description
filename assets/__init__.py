@@ -18,7 +18,8 @@ ASSETS_ROOT = Path(__file__).resolve().parent
 
 
 def get_urdf_path(robot: str, *parts: str) -> Path:
-    """
+    """Return the path of a URDF asset for a robot.
+
     get_urdf_path("openarm_v2.0", "example", "v2.urdf")
     get_urdf_path("openarm_v1.0", "openarm_v10.urdf.xacro")
     """
