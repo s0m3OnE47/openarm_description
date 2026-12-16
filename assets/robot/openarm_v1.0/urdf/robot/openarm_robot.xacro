@@ -85,6 +85,7 @@ limitations under the License.
 
         <xacro:openarm_body
         body_type="${body_type}"
+        camera_slot="${camera_head}"
         body_prefix="${body_prefix_modified}"
         no_prefix="${no_prefix}"
         description_pkg="openarm_description"

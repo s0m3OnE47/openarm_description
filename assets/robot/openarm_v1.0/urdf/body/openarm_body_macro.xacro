@@ -31,14 +31,14 @@ limitations under the License.
   </xacro:macro>
 
 
-  <xacro:macro name="body_link_with_sc" params="name no_prefix:='false' rpy:='0 0 0' kinematics_link">
+  <xacro:macro name="body_link_with_sc" params="name camera_slot:=false no_prefix:='false' rpy:='0 0 0' kinematics_link">
     <!-- <xacro:property name="prefix" value="${'' if no_prefix else body_prefix + body_type + '_'}" /> -->
     <xacro:property name="prefix" value="${'' if no_prefix else 'openarm' + '_' + body_prefix}" /> 
     <link name="${prefix}${name}">
       <visual name="${prefix}${name}_visual">
         <xacro:openarm-body-kinematics config="${kinematics_link}" name="${name}" />
         <geometry>
-          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/body/visual/${name}.dae" scale="0.001 0.001 0.001" />
+          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/body/visual/${name}${'_camera' if camera_slot else ''}.dae" scale="0.001 0.001 0.001" />
         </geometry>
       </visual>
       <collision name="${prefix}${name}_collision">

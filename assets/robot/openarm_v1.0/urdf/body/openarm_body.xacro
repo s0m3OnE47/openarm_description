@@ -19,6 +19,7 @@ limitations under the License.
 
       <xacro:macro name="openarm_body"
       params="body_type
+              camera_slot:=false
               body_prefix:=''
               no_prefix:=false
               description_pkg:='openarm_description'
@@ -42,6 +43,7 @@ limitations under the License.
 
     <xacro:body_link_with_sc
     name="body_link0"
+    camera_slot="${camera_slot}"
     no_prefix="${no_prefix}"
     kinematics_link="${kinematics_link}" />
     </xacro:macro>

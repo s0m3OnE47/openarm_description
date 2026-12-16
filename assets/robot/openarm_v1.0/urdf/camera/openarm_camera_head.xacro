@@ -19,21 +19,31 @@
       <origin xyz="${assembly_xyz}" rpy="${assembly_rpy}"/>
     </joint>
 
-    <link name="camera_head">
-      <visual>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
+    <!-- All camera STLs are in millimetres. A positive scale keeps the
+         winding intact on mirrored parts. Give every STL an opaque material.
+         RViz can then draw the head even without a material in the mesh. -->
+    <xacro:property name="camera_mesh_root"
+        value="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/camera"/>
+    <xacro:macro name="camera_part" params="part file color xyz:='0 0 0' yaw:='0'">
+      <visual name="${part}_visual">
+        <origin xyz="${xyz}" rpy="0 0 ${yaw}"/>
         <geometry>
-          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/camera/Head3-BodyChamfer.stl"
-                scale="0.001 0.001 0.001"/>
+          <mesh filename="${camera_mesh_root}/${file}.stl" scale="0.001 0.001 0.001"/>
         </geometry>
+        <material name="${part}_finish">
+          <color rgba="${color} 1"/>
+        </material>
       </visual>
-      <collision>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
+      <collision name="${part}_collision">
+        <origin xyz="${xyz}" rpy="0 0 ${yaw}"/>
         <geometry>
-          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/camera/Head3-BodyChamfer.stl"
-                scale="0.001 0.001 0.001"/>
+          <mesh filename="${camera_mesh_root}/${file}.stl" scale="0.001 0.001 0.001"/>
         </geometry>
       </collision>
+    </xacro:macro>
+
+    <link name="camera_head">
+      <xacro:camera_part part="head_shell" file="Head3-BodyChamfer" color="0.82 0.86 0.90"/>
     </link>
     <joint name="camera_mount_to_head" type="fixed">
       <parent link="camera_mount"/>
@@ -41,124 +51,82 @@
       <origin xyz="0 0 0" rpy="0 0 0"/>
     </joint>
 
-    <link name="camera_faceplate">
-      <visual>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
+    <!-- Mechanical bore centres on the faceplate are 80 mm apart.
+         The lens barrel is a nominal visual envelope. The optical frames below
+         retain the measured stereo rotation and translation for perception. -->
+    <!-- RViz uses one URDF colour for all STL visuals on a link. Both
+         meshes here have their own embedded finishes for the plate, lens
+         barrel, rim, iris and glass. Their source STLs use the same units. -->
+    <xacro:macro name="camera_lens" params="side z">
+      <visual name="${side}_lens_visual">
+        <origin xyz="-0.113 0.054 ${z}" rpy="0 0 0"/>
         <geometry>
-          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/camera/Faceplate-BodyHole001.stl"
-                scale="0.001 0.001 0.001"/>
+          <mesh filename="${camera_mesh_root}/stereo_lens.dae" scale="0.001 0.001 0.001"/>
         </geometry>
       </visual>
-      <collision>
+    </xacro:macro>
+    <link name="camera_faceplate">
+      <visual name="eye_shroud_visual">
         <origin xyz="0 0 0" rpy="0 0 0"/>
         <geometry>
-          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/camera/Faceplate-BodyHole001.stl"
-                scale="0.001 0.001 0.001"/>
+          <mesh filename="${camera_mesh_root}/Faceplate.dae" scale="0.001 0.001 0.001"/>
+        </geometry>
+      </visual>
+      <xacro:camera_lens side="left" z="-0.130"/>
+      <xacro:camera_lens side="right" z="-0.050"/>
+      <!-- One collision mesh contains the repaired plate and two solid barrels. -->
+      <collision name="eye_shroud_collision">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="${camera_mesh_root}/Faceplate_with_lenses.stl" scale="0.001 0.001 0.001"/>
         </geometry>
       </collision>
     </link>
-    <!-- Faceplate is glued to the outside of the head shell: its rear face
-         sits on the head front at CAD Y=45 mm (raw mesh rear is Y=30 mm). -->
     <joint name="camera_mount_to_faceplate" type="fixed">
       <parent link="camera_mount"/>
       <child link="camera_faceplate"/>
+      <!-- The back plane of the faceplate at 30 mm meets the 45 mm shell rim. -->
       <origin xyz="0 0.015 0" rpy="0 0 0"/>
     </joint>
 
-    <!-- Neck axles are glued in the assembled pose: rotated so their flat face
-         is parallel to the neck-outside leaf.  Keep them fixed; they are not
-         separate articulation joints. -->
-    <link name="neck_axel_l">
-      <visual>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/camera/Neck_Axel_L-Body001Pad001.stl"
-                scale="0.001 0.001 0.001"/>
-        </geometry>
-      </visual>
-      <collision>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/camera/Neck_Axel_L-Body001Pad001.stl"
-                scale="0.001 0.001 0.001"/>
-        </geometry>
-      </collision>
-    </link>
-    <joint name="camera_mount_to_neck_l" type="fixed">
-      <parent link="camera_mount"/>
-      <child link="neck_axel_l"/>
-      <origin xyz="0.031642 0.012132 0" rpy="0 0 0.801455"/>
-    </joint>
+    <!-- Static fitted geometry for the calibrated V1. The two distinct keys
+         meet on the centre plane of the extrusion. CAD Z = -90 mm maps to
+         torso Y = 0. See the assembly notes before changing the camera mount. -->
+    <xacro:macro name="camera_key" params="side file">
+      <link name="neck_axel_${side}">
+        <xacro:camera_part part="neck_key_${side}" file="${file}" color="0.28 0.34 0.40"/>
+      </link>
+      <joint name="camera_mount_to_neck_${side}" type="fixed">
+        <parent link="camera_mount"/>
+        <child link="neck_axel_${side}"/>
+        <origin xyz="0.03408224379 0.02518431439 0" rpy="0 0 0.980351326795"/>
+      </joint>
+    </xacro:macro>
+    <xacro:camera_key side="l" file="Neck_post_left"/>
+    <xacro:camera_key side="r" file="Neck_post_right"/>
 
-    <link name="neck_axel_r">
-      <visual>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/camera/Neck_Axel_R-BodyPad.stl"
-                scale="0.001 0.001 0.001"/>
-        </geometry>
-      </visual>
-      <collision>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/camera/Neck_Axel_R-BodyPad.stl"
-                scale="0.001 0.001 0.001"/>
-        </geometry>
-      </collision>
-    </link>
-    <joint name="camera_mount_to_neck_r" type="fixed">
-      <parent link="camera_mount"/>
-      <child link="neck_axel_r"/>
-      <origin xyz="0.031642 0.012132 0" rpy="0 0 0.801455"/>
-    </joint>
-
-    <!-- Compliant neck / stand, converted from Camera-enclosure/wip head model.FCStd.
-         All parts share the camera_mount millimetre frame; visuals only, because the
-         stand intentionally passes through the torso top opening. -->
+    <!-- Rigid head-side plate, bearing pair and two guided halves. The
+         swivels share the same two physical axes, 78.5 mm apart. The
+         compliant tips are represented seated at the calibrated pitch. -->
+    <xacro:macro name="camera_slide" params="side">
+      <xacro:property name="rail_xyz" value="0.01475406046 -0.04241671119 0"/>
+      <xacro:property name="rail_yaw" value="-0.523125735919"/>
+      <xacro:camera_part part="neck_sleeve_${side}" file="Neck_sleeve_${side}"
+          xyz="${rail_xyz}" yaw="${rail_yaw}" color="0.34 0.42 0.49"/>
+      <xacro:camera_part part="neck_slider_${side}" file="Neck_slider_${side}"
+          xyz="${rail_xyz}" yaw="${rail_yaw}" color="0.68 0.73 0.79"/>
+      <xacro:camera_part part="neck_bearing_${side}" file="Neck_bearing_${side}"
+          color="0.72 0.54 0.29"/>
+    </xacro:macro>
     <link name="camera_mount_stand">
-      <visual name="neck_round_plate_visual">
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/camera/Neck_Round_plate.stl"
-                scale="0.001 0.001 0.001"/>
-        </geometry>
-      </visual>
-      <visual name="neck_outside_visual">
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/camera/Neck_Outside_1x_1xM.stl"
-                scale="0.001 0.001 0.001"/>
-        </geometry>
-      </visual>
-      <visual name="neck_spring_visual">
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/camera/Neck_Inside_1x1xM_stronger_spring.stl"
-                scale="0.001 0.001 0.001"/>
-        </geometry>
-      </visual>
-      <visual name="neck_inside_visual">
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/camera/Neck_Inside_1x_1xM.stl"
-                scale="0.001 0.001 0.001"/>
-        </geometry>
-      </visual>
-      <visual name="neck_bearing_visual">
-        <origin xyz="0 0 0" rpy="0 0 0"/>
-        <geometry>
-          <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/camera/Neck_Bearing_1x_1xM.stl"
-                scale="0.001 0.001 0.001"/>
-        </geometry>
-      </visual>
+      <xacro:camera_part part="neck_round_plate" file="Neck_Round_plate" color="0.30 0.37 0.46"/>
+      <xacro:camera_slide side="left"/>
+      <xacro:camera_slide side="right"/>
     </link>
-    <!-- The neck is straightened about the axle clamp: the stand leaf is vertical
-         and the head stays level at the top bearing.  This origin is the old CAD
-         frame expressed from the (now level) head frame. -->
     <joint name="camera_mount_to_stand" type="fixed">
       <parent link="camera_mount"/>
       <child link="camera_mount_stand"/>
-      <origin xyz="0.013177 -0.032779 0" rpy="0 0 -0.370272"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
     </joint>
 
     <!-- Left stereo eye: OpenCV optical (x right, y down, z forward).
