@@ -29,6 +29,11 @@ jobs:
           - "humble"
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: stereolabs/zed-ros2-description
+          ref: 22468247c1653d08a1e213809f3e9ce76291487d
+          path: .ci/zed_description
       - name: Build URDF files
         run: |
           docker container run \
@@ -37,19 +42,19 @@ jobs:
             osrf/ros:${{ matrix.id }}-desktop-full \
             bash -c '
               cd /source
-              colcon build
+              colcon build --paths /source/.ci/zed_description /source
               source install/setup.bash
 
               mkdir -p urdf_output
 
               # v1.0 bimanual
-              xacro assets/robot/openarm_v1.0/urdf/openarm_v10.urdf.xacro \
-                arm_type:=v10 bimanual:=true \
+              xacro urdf/openarm.urdf.xacro \
+                robot_preset:=v1/default_bimanual ros2_control:=false \
                 > urdf_output/openarm_v10_bimanual_${{ matrix.id }}.urdf
 
               # v2.0 bimanual
-              xacro assets/robot/openarm_v2.0/urdf/openarm_v20.urdf.xacro \
-                robot_preset:=default_bimanual \
+              xacro urdf/openarm.urdf.xacro \
+                robot_preset:=v2/default_bimanual \
                 > urdf_output/openarm_v20_bimanual_${{ matrix.id }}.urdf'
       - uses: actions/upload-artifact@v7
         with:
@@ -89,8 +94,8 @@ jobs:
             --prefix "${name}/" \
             --output "${name}.tar"
 
-          mkdir "${name}"
-          mv artifacts "${name}/urdf"
+          mkdir -p "${name}/urdf"
+          mv artifacts/*.urdf "${name}/urdf/"
           find "${name}/urdf" -type f | tar -rf "${name}.tar" -T -
           gzip "${name}.tar"
 

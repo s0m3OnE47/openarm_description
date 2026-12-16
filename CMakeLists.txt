@@ -15,6 +15,11 @@
 cmake_minimum_required(VERSION 3.8)
 project(openarm_description)
 
+# Keep directory symlinks as links when ament scans files for a symlink
+# install. This must precede find_package(ament_cmake), which registers that
+# scan.
+install(CODE "cmake_policy(SET CMP0009 NEW)")
+
 find_package(ament_cmake REQUIRED)
 
 if(BUILD_TESTING)
@@ -30,16 +35,16 @@ if(BUILD_TESTING)
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
   find_package(ament_cmake_pytest REQUIRED)
-  ament_add_pytest_test(joint_axis_reflection
-                        test/test_joint_axis_reflection.py)
-  ament_add_pytest_test(v2_camera_components test/test_v2_camera_components.py)
-  ament_add_pytest_test(v2_assembly test/test_v2_assembly.py)
+  ament_add_pytest_test(model_contracts test TIMEOUT 180)
 endif()
 
-foreach(install_dir assets launch rviz scripts)
+foreach(install_dir assets launch presets rviz scripts)
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${install_dir}")
     install(DIRECTORY ${install_dir} DESTINATION share/${PROJECT_NAME})
   endif()
 endforeach()
+
+install(FILES urdf/openarm.urdf.xacro urdf/component.urdf.xacro
+        DESTINATION share/${PROJECT_NAME}/urdf)
 
 ament_package()

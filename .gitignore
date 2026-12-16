@@ -12,7 +12,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# *.urdf
+# Rendered documentation previews
+/previews/
+
+# Generated URDFs at the repository root
+/*.urdf
 **/build/*
 /backup
 **/base_urdf_ws
@@ -33,8 +37,19 @@ __pycache__
 **/tmp/*
 *.egg-info/
 .venv/
-.agents/
-/urdf/
+/urdf/*
+!/urdf/openarm.urdf.xacro
+!/urdf/component.urdf.xacro
 
-docs/
-scripts/
+# Local development scripts at the repository root
+/scripts/*
+!/scripts/preview_config.py
+
+# Agent tooling: only the shared skills are tracked
+.agents/*
+!.agents/skills/
+.claude/*
+!.claude/skills/
+
+# Local CAD import name records
+/assets/**/name_mapping.yaml

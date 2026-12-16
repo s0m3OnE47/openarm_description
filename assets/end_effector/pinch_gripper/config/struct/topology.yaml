@@ -13,15 +13,24 @@
 # limitations under the License.
 
 links:
-  - base_link
-  - link1
-  - link2
+  base_link:
+    name: ee_base_link
+  link1:
+    name: ee_link1
+  link2:
+    name: ee_link2
 joints:
   joint1:
+    name: finger_joint1
     type: revolute
     parent: base_link
     child: link1
   joint2:
+    name: finger_joint2
     type: revolute
     parent: base_link
     child: link2
+    mimic:
+      target: joint1
+      multiplier: 1
+      offset: 0
