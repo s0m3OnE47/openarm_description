@@ -27,6 +27,9 @@ limitations under the License.
              right_arm_prefix:=^|right_
              can_fd:=^|true">
 
+    <!-- Never seed a physical arm from the inspection pose. -->
+    <xacro:property name="hanging" value="${xacro.load_yaml('$(find openarm_description)/assets/robot/openarm_v1.0/config/arm/hanging.yaml') if str(use_fake_hardware).lower() in ['true', '1'] else dict()}" />
+
     <!-- Left Arm Hardware Interface -->
     <ros2_control name="openarm_left_hardware_interface" type="system">
         <hardware>
@@ -64,14 +67,14 @@ limitations under the License.
           </xacro:unless>
         </hardware>
 
-      <xacro:macro name="configure_joint" params="joint_name initial_position">
+      <xacro:macro name="configure_joint" params="joint_name">
         <joint name="${joint_name}">
           <command_interface name="position"/>
           <command_interface name="velocity"/>
           <command_interface name="effort"/>
 
           <state_interface name="position">
-            <param name="initial_value">${initial_position}</param>
+            <param name="initial_value">${hanging.get(joint_name, 0.0)}</param>
           </state_interface>
 
           <state_interface name="velocity">
@@ -84,16 +87,16 @@ limitations under the License.
         </joint>
       </xacro:macro>
 
-      <xacro:configure_joint joint_name="openarm_${left_arm_prefix}joint1" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${left_arm_prefix}joint2" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${left_arm_prefix}joint3" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${left_arm_prefix}joint4" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${left_arm_prefix}joint5" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${left_arm_prefix}joint6" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${left_arm_prefix}joint7" initial_position="0.0"/>
+      <xacro:configure_joint joint_name="openarm_${left_arm_prefix}joint1"/>
+      <xacro:configure_joint joint_name="openarm_${left_arm_prefix}joint2"/>
+      <xacro:configure_joint joint_name="openarm_${left_arm_prefix}joint3"/>
+      <xacro:configure_joint joint_name="openarm_${left_arm_prefix}joint4"/>
+      <xacro:configure_joint joint_name="openarm_${left_arm_prefix}joint5"/>
+      <xacro:configure_joint joint_name="openarm_${left_arm_prefix}joint6"/>
+      <xacro:configure_joint joint_name="openarm_${left_arm_prefix}joint7"/>
 
       <xacro:if value="${hand}">
-        <xacro:configure_joint joint_name="openarm_${left_arm_prefix}finger_joint1" initial_position="0.0" />
+        <xacro:configure_joint joint_name="openarm_${left_arm_prefix}finger_joint1" />
       </xacro:if>
     </ros2_control>
 
@@ -134,16 +137,16 @@ limitations under the License.
           </xacro:unless>
         </hardware>
 
-      <xacro:configure_joint joint_name="openarm_${right_arm_prefix}joint1" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${right_arm_prefix}joint2" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${right_arm_prefix}joint3" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${right_arm_prefix}joint4" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${right_arm_prefix}joint5" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${right_arm_prefix}joint6" initial_position="0.0"/>
-      <xacro:configure_joint joint_name="openarm_${right_arm_prefix}joint7" initial_position="0.0"/>
+      <xacro:configure_joint joint_name="openarm_${right_arm_prefix}joint1"/>
+      <xacro:configure_joint joint_name="openarm_${right_arm_prefix}joint2"/>
+      <xacro:configure_joint joint_name="openarm_${right_arm_prefix}joint3"/>
+      <xacro:configure_joint joint_name="openarm_${right_arm_prefix}joint4"/>
+      <xacro:configure_joint joint_name="openarm_${right_arm_prefix}joint5"/>
+      <xacro:configure_joint joint_name="openarm_${right_arm_prefix}joint6"/>
+      <xacro:configure_joint joint_name="openarm_${right_arm_prefix}joint7"/>
 
       <xacro:if value="${hand}">
-        <xacro:configure_joint joint_name="openarm_${right_arm_prefix}finger_joint1" initial_position="0.0" />
+        <xacro:configure_joint joint_name="openarm_${right_arm_prefix}finger_joint1" />
       </xacro:if>
     </ros2_control>
 

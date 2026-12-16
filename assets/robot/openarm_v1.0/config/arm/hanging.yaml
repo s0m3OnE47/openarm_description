@@ -1,0 +1,8 @@
+# Initial pose for this calibrated V1's bimanual preview and mock hardware only.
+# Radians in the existing joint frames. J1 cancels the mirrored 0.878 rad yaw
+# in kinematics.yaml. Keep the same elbow clearance as the V1 MoveIt home
+# state (left J4's measured working minimum is 0.040 rad). Other joints are 0.
+openarm_left_joint1: 0.878
+openarm_right_joint1: -0.878
+openarm_left_joint4: 0.05
+openarm_right_joint4: 0.05

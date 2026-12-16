@@ -2,6 +2,33 @@
 
 This package contains the Xacro, configuration and mesh files that generate OpenArm URDFs (Unified Robot Description Format) for OpenArm 1.0, OpenArm 2.0 and OpenArm Cell. See the [usage guide](docs/usage.md) for commands. See also the [documentation site](https://docs.openarm.dev/api-reference/description/) (being updated).
 
+## Calibrated V1 on this branch
+
+With no arguments, `ros2 launch openarm_description display_openarm.launch.py`
+shows the calibrated two-arm V1 with its stereo head and arms hanging down.
+The V1 mock controllers also start in this pose. The real arm continues to
+report its encoders. This preview does not set a motor zero or send a goal.
+
+The versioned V1 entry in `assets/robot/openarm_v1.0/urdf/openarm_v10.urdf.xacro`
+selects the local assembly when `robot_preset` is empty. Its arm frames,
+90 mm tool offset, collision surfaces and camera calibration differ from the
+stock components. The latter remain available for comparison through an
+explicit preset such as `robot_preset:=v1/default_bimanual`. Do not substitute
+a stock preset for the calibrated description on this robot.
+
+The preview and mock state share `assets/robot/openarm_v1.0/config/arm/hanging.yaml`.
+Standalone URDF readers that initialize every angle to zero still need the
+separate, zero-centred inspection export. The control model must preserve
+the encoder coordinate system.
+
+The V1 MoveIt groups each have a named `hanging` state. Keep the existing
+`home` target for automation. A direct interpolation from `home` to
+`hanging` intersects the configured desk. This is a static inspection
+pose only. No motion is requested at startup.
+
+For V2 camera assemblies, install the ROS
+`zed_description` package or build it from the workspace dependency list.
+
 ## Installation
 
 Clone this repository into a ROS 2 workspace and build it (Jazzy example):

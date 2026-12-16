@@ -11,18 +11,18 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-import os
 import importlib.util
+import os
 import tempfile
 
-import yaml
-import xacro
 from ament_index_python.packages import get_package_share_directory
-from launch import LaunchDescription, LaunchContext
+from launch import LaunchContext, LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction, RegisterEventHandler
 from launch.event_handlers import OnShutdown
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+import xacro
+import yaml
 
 # All accepted arm_type values
 V1_ARM_TYPES = {"v1.0", "v10", "v1_0",
@@ -97,6 +97,27 @@ def robot_state_publisher_spawner(
         view = settings.get('view')
         root_frame = 'world'
         positions = {}
+    elif not requested_preset and context.perform_substitution(arm_type) in V1_ARM_TYPES:
+        # Use the very same calibrated entry as bringup, including the stereo head.
+        model = os.path.join(pkg_share, 'assets', 'robot', 'openarm_v1.0')
+        dual = context.perform_substitution(bimanual)
+        robot_description = xacro.process_file(
+            os.path.join(model, 'urdf', 'openarm_v10.urdf.xacro'),
+            mappings={
+                'arm_type': context.perform_substitution(arm_type),
+                'bimanual': dual,
+                'ros2_control': context.perform_substitution(ros2_control),
+                'use_fake_hardware': context.perform_substitution(use_fake_hardware),
+                'fake_sensor_commands': context.perform_substitution(fake_sensor_commands),
+            }).toxml()
+        positions = {}
+        view = None
+        root_frame = 'world'
+        if dual.lower() in ('true', '1'):
+            with open(os.path.join(model, 'config', 'arm', 'hanging.yaml')) as stream:
+                positions = yaml.safe_load(stream)
+            view = {'eye': {'x': 1.25, 'y': -0.85, 'z': 0.77},
+                    'lookat': {'x': 0.0, 'y': 0.0, 'z': 0.45}}
     else:
         preset_id = resolve_preset_id(context.perform_substitution(arm_type),
                                       requested_preset, context.perform_substitution(bimanual))
@@ -156,7 +177,7 @@ def robot_state_publisher_spawner(
 def generate_launch_description():
     arm_type_arg = DeclareLaunchArgument(
         "arm_type",
-        default_value="v20",
+        default_value="v10",
         description="Arm type used to complete a short preset name. "
                     "Accepts: v1.0, v10, openarm_v1.0, v2.0, v20, openarm_v2.0, etc.",
     )
@@ -164,7 +185,7 @@ def generate_launch_description():
         "robot_preset",
         default_value="",
         description="Robot preset, either a full identifier such as v2/cell_bimanual "
-                    "or a short name completed from arm_type; empty selects the default.",
+                    "or a short name. Empty selects the calibrated V1 or standard V2.",
     )
     component_arg = DeclareLaunchArgument(
         "component", default_value="",
