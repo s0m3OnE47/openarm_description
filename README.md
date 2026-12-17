@@ -4,6 +4,13 @@ This package contains the Xacro, configuration and mesh files that generate Open
 
 ## Calibrated V1 on this branch
 
+| Start here | Location |
+| --- | --- |
+| Neck, head and stereo assembly | [Fit and calibration notes](docs/v1-head.md) · [Head Xacro](assets/robot/openarm_v1.0/urdf/camera/openarm_camera_head.xacro) |
+| Camera and electronics | [Mount measurements](assets/robot/openarm_v1.0/config/camera/camera_mount.yaml) · [Meshes](assets/robot/openarm_v1.0/mesh/camera) |
+| Arm setup | [Joint configuration](assets/robot/openarm_v1.0/config/arm) · [V1 assembly](assets/robot/openarm_v1.0/urdf/calibrated_v10.xacro) |
+| Verification | [Head tests](test/test_camera_assembly.py) · [V1 tests](test/test_calibrated_v1.py) · [Matching ROS 2 workspace](https://github.com/s0m3OnE47/openarm_ros2) |
+
 With no arguments, `ros2 launch openarm_description display_openarm.launch.py`
 shows the calibrated two-arm V1 with its stereo head and arms hanging down.
 The V1 mock controllers also start in this pose. The real arm continues to
@@ -36,7 +43,7 @@ Clone this repository into a ROS 2 workspace and build it (Jazzy example):
 ```bash
 source /opt/ros/jazzy/setup.bash
 cd ~/ros2_ws/src
-git clone https://github.com/enactic/openarm_description.git
+git clone https://github.com/s0m3OnE47/openarm_description.git
 cd ~/ros2_ws
 rosdep install --from-paths src --ignore-src -y
 colcon build --packages-select openarm_description

@@ -62,9 +62,11 @@ def test_mesh_integrity():
             assert key not in seen and len(set(key)) == 3, path
             seen.add(key)
             directed.update([(a, b), (b, c), (c, a)])
-            volume += sum(a[i] * (b[i-2] * c[i-1] - b[i-1] * c[i-2]) for i in range(3))
+            volume += sum(a[i] * (b[i-2] * c[i-1] - b[i-1] * c[i-2])
+                          for i in range(3))
         assert volume > 0 and math.isfinite(volume), path
-        assert all(n == directed[b, a] == 1 for (a, b), n in directed.items()), path
+        assert all(n == directed[b, a] == 1 for (
+            a, b), n in directed.items()), path
 
 
 def test_neck_seats():
@@ -77,7 +79,8 @@ def test_neck_seats():
     visuals = {v.get('name'): v for v in stand.findall('visual')}
     assert len(visuals) == len(stand.findall('collision')) == 7
     for part in ('sleeve', 'slider', 'bearing'):
-        left, right = [visuals[f'neck_{part}_{side}_visual'] for side in ('left', 'right')]
+        left, right = [visuals[f'neck_{part}_{side}_visual']
+                       for side in ('left', 'right')]
         assert left.find('origin').attrib == right.find('origin').attrib
         links = [camera_path(v.find('geometry/mesh')) for v in (left, right)]
         for ltri, rtri in zip(*map(triangles, links), strict=True):
@@ -94,9 +97,11 @@ def test_neck_seats():
     top = point('slider_left', upper)
     assert base[:2] == pytest.approx([0, 0], abs=1e-7)
     assert math.dist(base, top) == pytest.approx(0.0785, abs=1e-7)
-    assert math.degrees(math.atan2(top[0] - base[0], top[2] - base[2])) == pytest.approx(4)
+    assert math.degrees(math.atan2(
+        top[0] - base[0], top[2] - base[2])) == pytest.approx(4)
     head = tf['camera_head']
-    assert math.degrees(math.atan2(head[2][1], head[0][1])) == pytest.approx(-34)
+    assert math.degrees(math.atan2(
+        head[2][1], head[0][1])) == pytest.approx(-34)
     for side in ('left', 'right'):
         axle = centre(tf['neck_axel_' + side[0]], lower)
         assert point('sleeve_' + side, lower) == pytest.approx(axle, abs=1e-7)
@@ -113,14 +118,18 @@ def test_camera_eyes_and_casing():
             if camera_path(mesh).suffix == '.dae':
                 assert v.find('material') is None
                 continue
-            rgba = list(map(float, v.find('material/color').get('rgba').split()))
+            rgba = list(
+                map(float, v.find('material/color').get('rgba').split()))
             assert len(rgba) == 4 and rgba[-1] == 1 and min(rgba[:3]) > 0
     face = robot.find("link[@name='camera_faceplate']")
     for side, y, z in [('left', 0.048, -0.130), ('right', 0.0495, -0.050)]:
         lens = face.find(f"visual[@name='{side}_lens_visual']")
-        assert camera_path(lens.find('geometry/mesh')) == CAMERA / 'stereo_lens.dae'
-        assert list(map(float, lens.find('origin').get('xyz').split())) == [-0.113, y, z]
-    left, right = [centre(tf[k + '_camera'], (0, 0, 0)) for k in ('left', 'right')]
+        assert camera_path(lens.find('geometry/mesh')
+                           ) == CAMERA / 'stereo_lens.dae'
+        assert list(map(float, lens.find('origin').get(
+            'xyz').split())) == [-0.113, y, z]
+    left, right = [centre(tf[k + '_camera'], (0, 0, 0))
+                   for k in ('left', 'right')]
     assert math.dist(left, right) == pytest.approx(0.07916065, abs=1e-7)
     assert left == pytest.approx([0.1215737, 0.04, 0.7583208], abs=1e-6)
     path = "link[@name='openarm_body_link0']/visual/geometry/mesh"
@@ -144,16 +153,19 @@ def test_embedded_camera_materials_and_surfaces():
             seen.add(name)
             item = doc.find(f".//effect[@id='{name}-fx']//diffuse/color")
             assert len(item.text.split()) == 4
-            assert all(0 < float(channel) <= 1 for channel in item.text.split())
+            assert all(0 < float(channel) <=
+                       1 for channel in item.text.split())
             array = geo.find(f"mesh/source[@id='{name}-position']/float_array")
             xyz = list(map(float, array.text.split()))
-            indices = list(map(int, geo.find('mesh/triangles/p').text.split()))[::2]
+            indices = list(
+                map(int, geo.find('mesh/triangles/p').text.split()))[::2]
             # COLLADA pairs the position and face normal at every vertex.
             points = [tuple(xyz[3*i:3*i+3]) for i in indices]
             actual = zip(*[iter(points)] * 3, strict=True)
             source = triangles(CAMERA_DAE_SOURCES[name])
             for a, b in zip(actual, source, strict=True):
-                assert all(abs(x-y) < 1e-5 for p, q in zip(a, b) for x, y in zip(p, q))
+                assert all(abs(x-y) < 1e-5 for p, q in zip(a, b)
+                           for x, y in zip(p, q))
     assert seen == set(CAMERA_DAE_SOURCES)
 
 
@@ -192,7 +204,8 @@ def test_jetson_visual_matches_its_collision_vertices():
         name = geo.get('id')
         data = geo.find(f"mesh/source[@id='{name}-position']/float_array")
         numbers = list(map(float, data.text.split()))
-        indices = list(map(int, geo.find('mesh/triangles/p').text.split()))[::2]
+        indices = list(
+            map(int, geo.find('mesh/triangles/p').text.split()))[::2]
         vertices.extend(tuple(numbers[i*3:i*3+3]) for i in indices)
     collision = triangles(CAMERA / 'Jetson_Orin_Nano_Super.stl')
     assert len(vertices) > 0

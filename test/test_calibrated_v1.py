@@ -40,7 +40,8 @@ def test_hanging_is_a_state_and_does_not_redefine_joints():
         assert actual[shoulder] == pytest.approx(-yaw)
         assert actual[f'openarm_{side}_joint4'] == pytest.approx(0.05)
         tcp = model.find(f"joint[@name='openarm_{side}_hand_tcp_joint']")
-        assert float(tcp.find('origin').get('xyz').split()[2]) == pytest.approx(0.09)
+        assert float(tcp.find('origin').get(
+            'xyz').split()[2]) == pytest.approx(0.09)
     for name, value in actual.items():
         limit = model.find(f"joint[@name='{name}']/limit")
         assert float(limit.get('lower')) <= value <= float(limit.get('upper'))

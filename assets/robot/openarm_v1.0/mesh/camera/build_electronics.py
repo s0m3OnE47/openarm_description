@@ -38,7 +38,8 @@ def lathe(profile, axis='y'):
 def camera():
     # +Y is forward. A 0.6 mm convex glass crown is the only projecting solid.
     glass = [(0, -1.54), (5.68, -1.54), (5.68, -0.13)]
-    glass.extend((r, 0.60 - 0.73 * (r / 5.68)**2) for r in np.linspace(5.4, 0, 13))
+    glass.extend((r, 0.60 - 0.73 * (r / 5.68)**2)
+                 for r in np.linspace(5.4, 0, 13))
     return {
         'barrel': lathe([(0, -17.88), (8.65, -17.88), (8.95, -17.58),
                          (8.95, -0.35), (8.71, -0.11), (7.6, -0.11),
@@ -76,19 +77,23 @@ def jetson():
     add('cooler', [-13.98, 10, 0], [4, 45, 68])
     for z in [*range(-33, -20, 2), *range(21, 34, 2)]:
         add('cooler', [-25.4, 10, z], [18.74, 45, 1.26])
-    ring = lathe([(18.3, 16.04), (20.10, 16.04), (20.10, 34.7), (18.3, 34.7)], 'x')
+    ring = lathe([(18.3, 16.04), (20.10, 16.04),
+                 (20.10, 34.7), (18.3, 34.7)], 'x')
     parts['plastic'].append(ring.apply_translation([0, 10, 0]))
     hub = lathe([(0, 16.04), (6.6, 16.04), (6.6, 34.6), (0, 34.6)], 'x')
     parts['chip'].append(hub.apply_translation([0, 10, 0]))
     for i in range(11):
         blade = box([6, 10.4, 2.2], [-30.8, 11.9, 0])
-        blade.apply_transform(tm.transformations.rotation_matrix(0.36, [0, 1, 0], [-30.8, 0, 0]))
-        blade.apply_transform(tm.transformations.rotation_matrix(i * 2*np.pi/11, [1, 0, 0]))
+        blade.apply_transform(tm.transformations.rotation_matrix(
+            0.36, [0, 1, 0], [-30.8, 0, 0]))
+        blade.apply_transform(
+            tm.transformations.rotation_matrix(i * 2*np.pi/11, [1, 0, 0]))
         parts['blade'].append(blade.apply_translation([0, 10, 0]))
     for z, w, h in [(-42, 10, 9), (-26, 16, 11), (-8, 14, 16),
                     (9, 14, 16), (27, 16, 14), (43, 10, 5)]:
         add('socket', [-5.94-h/2, -34, z], [h, 18, w])
-        add('blue' if h == 16 else 'plastic', [-5.94-h/2, -43.30, z], [h-2, 0.4, w-2])
+        add('blue' if h == 16 else 'plastic',
+            [-5.94-h/2, -43.30, z], [h-2, 0.4, w-2])
     add('chip', [-8.9, 8, 48.5], [6, 51, 6])
     for i in range(20):
         for z in (47.2, 49.8):
@@ -126,7 +131,8 @@ def collada(path, components):
                            f'<accessor source="#{label}-a" count="{len(arr)}" stride="3">'
                            '<param name="X" type="float"/><param name="Y" type="float"/>'
                            '<param name="Z" type="float"/></accessor></technique_common></source>')
-        ids = vector(np.column_stack([part.faces.ravel(), np.arange(len(part.faces)).repeat(3)]))
+        ids = vector(np.column_stack(
+            [part.faces.ravel(), np.arange(len(part.faces)).repeat(3)]))
         geometries.append(f'<geometry id="{name}" name="{name}"><mesh>{"".join(sources)}'
                           f'<vertices id="{name}-v"><input semantic="POSITION" '
                           f'source="#{name}-position"/></vertices>'
@@ -161,8 +167,10 @@ def main():
     board.export(HERE / 'Jetson_Orin_Nano_Super.stl')
     face = tm.load_mesh(HERE / 'Faceplate-BodyHole001.stl')
     camera_solid = tm.util.concatenate(list(eye.values()))
-    solids = [camera_solid.copy().apply_translation(centre) for centre in SEATS]
-    tm.util.concatenate([face, *solids]).export(HERE / 'Faceplate_with_lenses.stl')
+    solids = [camera_solid.copy().apply_translation(centre)
+              for centre in SEATS]
+    tm.util.concatenate([face, *solids]).export(HERE /
+                                                'Faceplate_with_lenses.stl')
 
 
 if __name__ == '__main__':

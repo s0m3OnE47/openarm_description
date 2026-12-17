@@ -17,7 +17,8 @@ def build(source: Path, out: Path) -> None:
         reader.Update()
         original = reader.GetOutput().GetNumberOfCells()
         if original < 12000:
-            raise ValueError(f"Check the source coordinate system and detail of {name}")
+            raise ValueError(
+                f"Check the source coordinate system and detail of {name}")
         surface = vtkQuadricDecimation()
         surface.SetInputConnection(reader.GetOutputPort())
         surface.SetTargetReduction(1 - 12000 / original)
