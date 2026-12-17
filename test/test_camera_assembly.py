@@ -17,6 +17,7 @@ CAMERA_DAE_SOURCES = {
     'rim': CAMERA / 'Lens_ring.stl',
     'iris': CAMERA / 'Lens_iris.stl',
     'glass': CAMERA / 'Lens_glass.stl',
+    **{k: CAMERA / f'Lens_{k}.stl' for k in ('chip', 'pcb', 'gold')},
 }
 
 
@@ -51,7 +52,7 @@ def test_mesh_integrity():
              if '/mesh/camera/' in el.get('filename')}
     files = {file for file in files if file.suffix == '.stl'}
     files.update(CAMERA_DAE_SOURCES.values())
-    assert len(files) == 16
+    assert len(files) == 20
     for path in files:
         directed = Counter()
         seen = set()
@@ -93,6 +94,9 @@ def test_neck_seats():
     top = point('slider_left', upper)
     assert base[:2] == pytest.approx([0, 0], abs=1e-7)
     assert math.dist(base, top) == pytest.approx(0.0785, abs=1e-7)
+    assert math.degrees(math.atan2(top[0] - base[0], top[2] - base[2])) == pytest.approx(4)
+    head = tf['camera_head']
+    assert math.degrees(math.atan2(head[2][1], head[0][1])) == pytest.approx(-34)
     for side in ('left', 'right'):
         axle = centre(tf['neck_axel_' + side[0]], lower)
         assert point('sleeve_' + side, lower) == pytest.approx(axle, abs=1e-7)
@@ -112,10 +116,10 @@ def test_camera_eyes_and_casing():
             rgba = list(map(float, v.find('material/color').get('rgba').split()))
             assert len(rgba) == 4 and rgba[-1] == 1 and min(rgba[:3]) > 0
     face = robot.find("link[@name='camera_faceplate']")
-    for side, z in [('left', -0.130), ('right', -0.050)]:
+    for side, y, z in [('left', 0.048, -0.130), ('right', 0.0495, -0.050)]:
         lens = face.find(f"visual[@name='{side}_lens_visual']")
         assert camera_path(lens.find('geometry/mesh')) == CAMERA / 'stereo_lens.dae'
-        assert list(map(float, lens.find('origin').get('xyz').split())) == [-0.113, 0.054, z]
+        assert list(map(float, lens.find('origin').get('xyz').split())) == [-0.113, y, z]
     left, right = [centre(tf[k + '_camera'], (0, 0, 0)) for k in ('left', 'right')]
     assert math.dist(left, right) == pytest.approx(0.07916065, abs=1e-7)
     assert left == pytest.approx([0.1215737, 0.04, 0.7583208], abs=1e-6)
@@ -151,3 +155,44 @@ def test_embedded_camera_materials_and_surfaces():
             for a, b in zip(actual, source, strict=True):
                 assert all(abs(x-y) < 1e-5 for p, q in zip(a, b) for x, y in zip(p, q))
     assert seen == set(CAMERA_DAE_SOURCES)
+
+
+def test_jetson_and_lens_envelopes():
+    """The groove contains the developer kit. Only the curved glass is proud."""
+    head = model().find("link[@name='camera_head']")
+    visual = head.find("visual[@name='jetson_orin_nano_super_visual']")
+    col = head.find("collision[@name='jetson_orin_nano_super_collision']")
+    assert visual.find('origin').attrib == col.find('origin').attrib
+    t = transform(col.find('origin'))
+    kit = camera_path(col.find('geometry/mesh'))
+    points = [centre(t, pt) for tri in triangles(kit) for pt in tri]
+    extents = [(max(a) - min(a)) * 1000 for a in zip(*points)]
+    assert extents == pytest.approx([34.77, 90.5, 103])
+    assert all(-0.158 < x < -0.1184 and -0.14634 < y < -0.02833 and
+               -0.1418 < z < -0.03821 for x, y, z in points)
+    for part, file in CAMERA_DAE_SOURCES.items():
+        if part == 'eye_shroud':
+            continue
+        front = max(p[1] for tri in triangles(file) for p in tri)
+        if part == 'glass':
+            assert front == pytest.approx(0.60)
+        else:
+            assert front < 0, part
+
+
+def test_jetson_visual_matches_its_collision_vertices():
+    """The GPU colour groups and collision export use a common CAD frame."""
+    doc = ET.parse(CAMERA / 'Jetson_Orin_Nano_Super.dae')
+    for node in doc.iter():
+        node.tag = node.tag.split('}')[-1]
+    vertices = []
+    for geo in doc.findall('library_geometries/geometry'):
+        name = geo.get('id')
+        data = geo.find(f"mesh/source[@id='{name}-position']/float_array")
+        numbers = list(map(float, data.text.split()))
+        indices = list(map(int, geo.find('mesh/triangles/p').text.split()))[::2]
+        vertices.extend(tuple(numbers[i*3:i*3+3]) for i in indices)
+    collision = triangles(CAMERA / 'Jetson_Orin_Nano_Super.stl')
+    assert len(vertices) > 0
+    for v, p in zip(vertices, (point for tri in collision for point in tri), strict=True):
+        assert math.dist(v, p) < 1e-5

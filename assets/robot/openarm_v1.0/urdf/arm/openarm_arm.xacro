@@ -45,7 +45,8 @@ limitations under the License.
       <parent link="${prefix}link0" />
       <child link="${prefix}link1" />
       <axis xyz="0 0 1" />
-      <xacro:openarm-limits name="joint1" config="${joint_limits}" offset="${-2.094396 if arm_prefix=='left_' else 0}"/>
+      <xacro:openarm-limits name="joint1" config="${joint_limits}" offset="${-2.094396 if arm_prefix=='left_' else 0}"
+          upper_cap="${joint_limits['joint1']['left_upper'] if arm_prefix == 'left_' else None}"/>
     </joint>
 
     <!-- for bimanual offset -->

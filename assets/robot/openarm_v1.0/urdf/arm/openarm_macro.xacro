@@ -51,6 +51,17 @@ limitations under the License.
           <!-- <mesh filename="package://openarm_description/meshes/arm/${arm_type}/collision/${name}.stl" scale="0.001 0.001 0.001" /> -->
         </geometry>
       </collision>
+      <!-- Keep the original collision shapes. The second surface covers details
+           at the elbow and forearm that can contact the camera or fingers. -->
+      <xacro:if value="${name in ('link2', 'link3', 'link4', 'link5')}">
+        <collision name="${prefix}${name}_surface">
+          <xacro:openarm-kinematics-link config="${kinematics_link}" name="${name}" />
+          <geometry>
+            <mesh filename="package://${description_pkg}/assets/robot/openarm_v1.0/mesh/arm/collision/${name}_surface.stl"
+                  scale="0.001 ${0.001*reflect} 0.001" />
+          </geometry>
+        </collision>
+      </xacro:if>
       <xacro:openarm-inertials name="${name}" inertials="${inertials}" reflect="${reflect}" />
     </link>
   </xacro:macro>
@@ -101,7 +112,7 @@ limitations under the License.
   </xacro:macro>
 
 
-  <xacro:macro name="openarm-limits" params="name config reflect:=1 offset:=0">
+  <xacro:macro name="openarm-limits" params="name config reflect:=1 offset:=0 upper_cap:=${None}">
     <xacro:property name="limits" value="${config[name]['limit']}"/>
     <xacro:property name="raw_lower" value="${limits.lower * reflect + offset}" />
     <xacro:property name="raw_upper" value="${limits.upper * reflect + offset}" />
@@ -121,7 +132,7 @@ limitations under the License.
   
     <limit
       lower="${lower}"
-      upper="${upper}"
+      upper="${min(upper, upper_cap) if upper_cap is not None else upper}"
       effort="${limits.effort}"
       velocity="${limits.velocity}" />
   </xacro:macro>

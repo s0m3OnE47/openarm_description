@@ -13,6 +13,9 @@
 # limitations under the License.
 
 joint1:
+  # This V1 left shoulder stopped at +1.2274 rad in the 2026-11-04 audit.
+  # Apply the existing trajectory guard cap after the left arm offset.
+  left_upper: 1.20
   limit:
     lower: -1.396263
     upper: 3.490659

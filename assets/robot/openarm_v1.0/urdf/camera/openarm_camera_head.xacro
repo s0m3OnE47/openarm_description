@@ -1,6 +1,13 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <!-- Fixed camera head (CAD enclosure) mounted on openarm_body_link0. -->
+  <!-- Calibrated V1. All joints fixed. Metres/radians, meshes in CAD mm.
+       Body X forward, Y left, Z up. CAD +Y runs to the front of the head.
+       Mechanical chain: post pivot on the centreline, 78.5 mm neck at 4 deg
+       forward, head roof 34 deg below horizontal toward the front. Head and
+       board collisions share the same poses as the visuals. Fixed accessories
+       are for RViz and collision planning, with no inferred mass or inertia.
+       camera_mount, left_camera and right_camera are frame-only, retaining
+       the separate historical vision fit. See docs/v1-head.md before use. -->
 
   <xacro:macro name="openarm_camera_head" params="
       parent:='openarm_body_link0'
@@ -44,22 +51,31 @@
 
     <link name="camera_head">
       <xacro:camera_part part="head_shell" file="Head3-BodyChamfer" color="0.82 0.86 0.90"/>
+      <visual name="jetson_orin_nano_super_visual">
+        <origin xyz="-0.11845 -0.081 -0.090" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="${camera_mesh_root}/Jetson_Orin_Nano_Super.dae" scale="0.001 0.001 0.001"/>
+        </geometry>
+      </visual>
+      <collision name="jetson_orin_nano_super_collision">
+        <origin xyz="-0.11845 -0.081 -0.090" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="${camera_mesh_root}/Jetson_Orin_Nano_Super.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+      </collision>
     </link>
-    <joint name="camera_mount_to_head" type="fixed">
-      <parent link="camera_mount"/>
+    <joint name="openarm_body_to_head" type="fixed">
+      <parent link="${parent}"/>
       <child link="camera_head"/>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0.005727405524 -0.09 0.749307008948" rpy="-1.570796326795 0.977384381117 3.14159265359"/>
     </joint>
 
-    <!-- Mechanical bore centres on the faceplate are 80 mm apart.
-         The lens barrel is a nominal visual envelope. The optical frames below
-         retain the measured stereo rotation and translation for perception. -->
-    <!-- RViz uses one URDF colour for all STL visuals on a link. Both
-         meshes here have their own embedded finishes for the plate, lens
-         barrel, rim, iris and glass. Their source STLs use the same units. -->
-    <xacro:macro name="camera_lens" params="side z">
+    <!-- The Arducam B0577 assembly includes a 34 mm board and an M12 lens.
+         Reference the inner lip at each eye, not the raised outer trim.
+         Only the glass dome extends past the lip. -->
+    <xacro:macro name="camera_lens" params="side y z">
       <visual name="${side}_lens_visual">
-        <origin xyz="-0.113 0.054 ${z}" rpy="0 0 0"/>
+        <origin xyz="-0.113 ${y} ${z}" rpy="0 0 0"/>
         <geometry>
           <mesh filename="${camera_mesh_root}/stereo_lens.dae" scale="0.001 0.001 0.001"/>
         </geometry>
@@ -72,9 +88,9 @@
           <mesh filename="${camera_mesh_root}/Faceplate.dae" scale="0.001 0.001 0.001"/>
         </geometry>
       </visual>
-      <xacro:camera_lens side="left" z="-0.130"/>
-      <xacro:camera_lens side="right" z="-0.050"/>
-      <!-- One collision mesh contains the repaired plate and two solid barrels. -->
+      <xacro:camera_lens side="left" y="0.048" z="-0.130"/>
+      <xacro:camera_lens side="right" y="0.0495" z="-0.050"/>
+      <!-- One collision mesh contains the repaired plate and both AR0234 modules. -->
       <collision name="eye_shroud_collision">
         <origin xyz="0 0 0" rpy="0 0 0"/>
         <geometry>
@@ -82,8 +98,8 @@
         </geometry>
       </collision>
     </link>
-    <joint name="camera_mount_to_faceplate" type="fixed">
-      <parent link="camera_mount"/>
+    <joint name="head_to_faceplate" type="fixed">
+      <parent link="camera_head"/>
       <child link="camera_faceplate"/>
       <!-- The back plane of the faceplate at 30 mm meets the 45 mm shell rim. -->
       <origin xyz="0 0.015 0" rpy="0 0 0"/>
@@ -96,10 +112,10 @@
       <link name="neck_axel_${side}">
         <xacro:camera_part part="neck_key_${side}" file="${file}" color="0.28 0.34 0.40"/>
       </link>
-      <joint name="camera_mount_to_neck_${side}" type="fixed">
-        <parent link="camera_mount"/>
+      <joint name="openarm_body_to_neck_${side}" type="fixed">
+        <parent link="${parent}"/>
         <child link="neck_axel_${side}"/>
-        <origin xyz="0.03408224379 0.02518431439 0" rpy="0 0 0.980351326795"/>
+        <origin xyz="-0.025 -0.090 0.712832933238" rpy="-1.570796326795 1.570796326795 3.14159265359"/>
       </joint>
     </xacro:macro>
     <xacro:camera_key side="l" file="Neck_post_left"/>
@@ -107,10 +123,10 @@
 
     <!-- Rigid head-side plate, bearing pair and two guided halves. The
          swivels share the same two physical axes, 78.5 mm apart. The
-         compliant tips are represented seated at the calibrated pitch. -->
+         compliant tips are represented seated in the 40 degree detent. -->
     <xacro:macro name="camera_slide" params="side">
-      <xacro:property name="rail_xyz" value="0.01475406046 -0.04241671119 0"/>
-      <xacro:property name="rail_yaw" value="-0.523125735919"/>
+      <xacro:property name="rail_xyz" value="0.014536722644 -0.057592424246 0"/>
+      <xacro:property name="rail_yaw" value="-0.698131700798"/>
       <xacro:camera_part part="neck_sleeve_${side}" file="Neck_sleeve_${side}"
           xyz="${rail_xyz}" yaw="${rail_yaw}" color="0.34 0.42 0.49"/>
       <xacro:camera_part part="neck_slider_${side}" file="Neck_slider_${side}"
@@ -123,8 +139,8 @@
       <xacro:camera_slide side="left"/>
       <xacro:camera_slide side="right"/>
     </link>
-    <joint name="camera_mount_to_stand" type="fixed">
-      <parent link="camera_mount"/>
+    <joint name="head_to_stand" type="fixed">
+      <parent link="camera_head"/>
       <child link="camera_mount_stand"/>
       <origin xyz="0 0 0" rpy="0 0 0"/>
     </joint>
