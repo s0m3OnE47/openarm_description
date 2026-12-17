@@ -163,6 +163,8 @@ def test_jetson_and_lens_envelopes():
     visual = head.find("visual[@name='jetson_orin_nano_super_visual']")
     col = head.find("collision[@name='jetson_orin_nano_super_collision']")
     assert visual.find('origin').attrib == col.find('origin').attrib
+    assert list(map(float, col.find('origin').get('xyz').split())) == pytest.approx(
+        [-0.11845, -0.08734, -0.09001])
     t = transform(col.find('origin'))
     kit = camera_path(col.find('geometry/mesh'))
     points = [centre(t, pt) for tri in triangles(kit) for pt in tri]

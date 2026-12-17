@@ -52,13 +52,13 @@
     <link name="camera_head">
       <xacro:camera_part part="head_shell" file="Head3-BodyChamfer" color="0.82 0.86 0.90"/>
       <visual name="jetson_orin_nano_super_visual">
-        <origin xyz="-0.11845 -0.081 -0.090" rpy="0 0 0"/>
+        <origin xyz="-0.11845 -0.08734 -0.09001" rpy="0 0 0"/>
         <geometry>
           <mesh filename="${camera_mesh_root}/Jetson_Orin_Nano_Super.dae" scale="0.001 0.001 0.001"/>
         </geometry>
       </visual>
       <collision name="jetson_orin_nano_super_collision">
-        <origin xyz="-0.11845 -0.081 -0.090" rpy="0 0 0"/>
+        <origin xyz="-0.11845 -0.08734 -0.09001" rpy="0 0 0"/>
         <geometry>
           <mesh filename="${camera_mesh_root}/Jetson_Orin_Nano_Super.stl" scale="0.001 0.001 0.001"/>
         </geometry>
