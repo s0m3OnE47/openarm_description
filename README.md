@@ -4,6 +4,12 @@ This package contains the Xacro, configuration and mesh files that generate Open
 
 ## Calibrated V1 on this branch
 
+I designed and 3D-printed the neck, head, Jetson Orin Nano Super mount and AR0234 stereo enclosure for this build of [OpenArm](https://github.com/enactic/openarm_description). The model uses a measured 4° forward neck lean and 34° downward roof slope. Its camera seats are 80 mm apart.
+
+[![V1 stereo head assembly, internal carrier, side profile and front view](docs/v1-head.jpg)](docs/v1-head.md)
+
+**Why the frames are separate** · Updating a mechanical part should not silently change the optical calibration. [A recorded-scene comparison](https://github.com/s0m3OnE47/robot-integration/blob/grasp-pose/docs/CAMERA_FRAME_RECTIFICATION.md) shows how applying the same rotation twice shifted a target by 11 mm. The [regression tests](https://github.com/s0m3OnE47/robot-integration/blob/grasp-pose/tests/test_hand_eye_rectified.py) check that convention.
+
 | Start here | Location |
 | --- | --- |
 | Neck, head and stereo assembly | [Fit and calibration notes](docs/v1-head.md) · [Head Xacro](assets/robot/openarm_v1.0/urdf/camera/openarm_camera_head.xacro) |
