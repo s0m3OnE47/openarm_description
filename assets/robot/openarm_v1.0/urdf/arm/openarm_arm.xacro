@@ -116,7 +116,10 @@ limitations under the License.
       <xacro:openarm-kinematics name="joint7" config="${kinematics}" />
       <parent link="${prefix}link6"/>
       <child link="${prefix}link7"/>
-      <axis xyz="0 ${reflect} 0"/>
+      <!-- Not mirrored: on this robot the left wrist turns about +Y like the right one
+           (hand-turned against RViz and checked against a camera image, 2026-12-25).
+           The stops are symmetric, so a stop audit cannot see a wrong sign here. -->
+      <axis xyz="0 1 0"/>
       <xacro:openarm-limits name="joint7" config="${joint_limits}" />
     </joint>
 

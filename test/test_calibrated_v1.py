@@ -55,6 +55,16 @@ def test_hanging_is_a_state_and_does_not_redefine_joints():
         assert ET.tostring(robot) == ET.tostring(model)
 
 
+def test_left_wrist_turns_the_way_the_robot_does():
+    """Both wrists turn about +Y; the left one is not a mirrored axis."""
+    model = expand(version='v1.0', bimanual=True, can_fd=False, ros2_control=False)
+    for side in ('left', 'right'):
+        joint = model.find(f"joint[@name='openarm_{side}_joint7']")
+        assert joint.find('axis').get('xyz') == '0 1 0'
+        limit = joint.find('limit')
+        assert float(limit.get('lower')) == -float(limit.get('upper'))
+
+
 def test_explicit_v1_preset_is_independent():
     """Stock components remain selectable without the local joint offset."""
     stock = expand(version='v1.0', robot_preset='default_bimanual')
