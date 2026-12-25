@@ -132,7 +132,7 @@
       <xacro:camera_part part="neck_slider_${side}" file="Neck_slider_${side}"
           xyz="${rail_xyz}" yaw="${rail_yaw}" color="0.68 0.73 0.79"/>
       <xacro:camera_part part="neck_bearing_${side}" file="Neck_bearing_${side}"
-          color="0.72 0.54 0.29"/>
+          color="0.68 0.73 0.79"/>
     </xacro:macro>
     <link name="camera_mount_stand">
       <xacro:camera_part part="neck_round_plate" file="Neck_Round_plate" color="0.30 0.37 0.46"/>
